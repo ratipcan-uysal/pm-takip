@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="PM Takip">
+  <defs>
+    <linearGradient id="pmTakipZemin" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#6f74ff" />
+      <stop offset="1" stop-color="#4b3fc4" />
+    </linearGradient>
+  </defs>
+
+  <!-- Kiremit: kendi gradyani var, yani acik temada, koyu temada ve tarayici
+       sekmesinde ayni durur. -->
+  <rect x="0" y="0" width="32" height="32" rx="8" fill="url(#pmTakipZemin)" />
+
+  <!-- Arkadaki iki gorev satiri: isaret bir LISTENIN uzerinde duruyor.
+       Dusuk opaklik, 16 pikselde gurultu yapmasin diye. -->
+  <g fill="#fff" opacity="0.34">
+    <rect x="6.5" y="8.6" width="13" height="2.5" rx="1.25" />
+    <rect x="6.5" y="14.2" width="8" height="2.5" rx="1.25" />
+  </g>
+
+  <!-- Tamamlanmis is: kalin bir onay isareti. Yukselen kol bilerek uzun,
+       boylece hem "bitti" hem "ilerliyor" okunuyor. -->
+  <path
+    d="M8.5 19.4 L13.6 24.4 L25.6 10.2"
+    fill="none"
+    stroke="#fff"
+    stroke-width="3.6"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+</svg>

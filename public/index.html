@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PM Takip</title>
+    <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+    <!-- Emoji favicon'a gore avantaji: isletim sistemine gore degismiyor ve
+         sekmede 16 pikselde de okunuyor. -->
+    <meta name="theme-color" content="#5257d9" />
+    <link rel="stylesheet" href="/stil.css" />
+    <!-- vendor/hooks.mjs "preact" cikartma adiyla import ediyor; eslemeyi
+         tarayicinin yerlesik import map'i yapiyor, bundler gerekmiyor. -->
+    <script type="importmap">
+      {
+        "imports": {
+          "preact": "/vendor/preact.mjs",
+          "preact/hooks": "/vendor/hooks.mjs",
+          "htm": "/vendor/htm.mjs"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <script>
+      // Temayi ilk boyamadan once uygula; aksi halde uygulama yuklenirken
+      // bir an yanlis tema goruntulenir.
+      (function () {
+        var tema = localStorage.getItem('pm-takip-tema');
+        if (tema && tema !== 'sistem') document.documentElement.setAttribute('data-tema', tema);
+      })();
+    </script>
+    <div id="kok"></div>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,14 @@
+# Kullanici verisi -- asla depoya girmemeli.
+# Uygulama verisini ~/PM-Takip altinda tutuyor; asagidakiler eski yerlesimden
+# ya da gecici kopyalardan kalanlar.
+data/
+data-eski-*/
+PM-Takip/
+*.tmp
+veriler.bozuk-*.json
+
+# Dagitim paketi (paketle.sh uretiyor)
+*.zip
+
+.DS_Store
+node_modules/

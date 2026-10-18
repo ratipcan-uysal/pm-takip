@@ -1,0 +1,14 @@
+{
+  "name": "pm-takip",
+  "version": "1.9.0",
+  "description": "Teknik urun yoneticileri icin local proje/task takip ve not uygulamasi",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
