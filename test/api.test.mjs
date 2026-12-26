@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import http from 'node:http';
 import net from 'node:net';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -385,7 +386,7 @@ function hamIstek(yol) {
   return new Promise((cozumle, reddet) => {
     const { port, hostname } = new URL(taban);
     const soket = net.connect(Number(port), hostname, () => {
-      soket.write(`GET ${yol} HTTP/1.1\r\nHost: ${hostname}\r\nConnection: close\r\n\r\n`);
+      soket.write(`GET ${yol} HTTP/1.1\r\nHost: ${hostname}:${port}\r\nConnection: close\r\n\r\n`);
     });
     let veri = '';
     soket.setTimeout(5000, () => {
@@ -495,6 +496,47 @@ test('bos dize referans null olarak saklanir', async () => {
 
 test('desteklenmeyen metot 405 doner', async () => {
   assert.equal((await istek('/api/gorevler', { method: 'PUT' })).kod, 405);
+});
+
+// --- Host kontrolu ---------------------------------------------------------
+
+/** fetch Host basligini degistirtmiyor; istegi http.request ile kuruyoruz. */
+function hostIle(host, yol, method = 'GET', basliklar = {}) {
+  const { port, hostname } = new URL(taban);
+  return new Promise((cozumle, reddet) => {
+    const req = http.request(
+      { hostname, port, path: yol, method, headers: { ...basliklar, Host: host } },
+      (yanit) => {
+        let metin = '';
+        yanit.on('data', (parca) => (metin += parca));
+        yanit.on('end', () => cozumle({ kod: yanit.statusCode, metin }));
+      }
+    );
+    req.on('error', reddet);
+    req.end();
+  });
+}
+
+test('yabanci Host ile gelen istek veri okuyamaz (DNS rebinding)', async () => {
+  const { port } = new URL(taban);
+  // Rebinding'de tarayici istegi "ayni kaynak" sayar; ayirt eden tek sey Host.
+  const ayniKaynak = { 'Sec-Fetch-Site': 'same-origin' };
+  for (const host of [`kotu.example:${port}`, 'kotu.example', `127.0.0.1.kotu.example:${port}`, `localhost:${Number(port) + 1}`]) {
+    for (const yol of ['/api/durum', '/api/gorevler', '/']) {
+      const { kod, metin } = await hostIle(host, yol, 'GET', ayniKaynak);
+      assert.equal(kod, 403, `${host}${yol}`);
+      assert.ok(!metin.includes(veriKlasoru), 'yanit veri sizdirmamali');
+    }
+  }
+  assert.equal((await hostIle(`kotu.example:${port}`, '/api/ornek-veri', 'POST', ayniKaynak)).kod, 403);
+});
+
+test('uygulamanin kendi adresleri Host kontrolunden gecer', async () => {
+  const { port } = new URL(taban);
+  for (const host of [`127.0.0.1:${port}`, `localhost:${port}`, `LOCALHOST:${port}`]) {
+    assert.equal((await hostIle(host, '/api/durum')).kod, 200, host);
+    assert.equal((await hostIle(host, '/')).kod, 200, host);
+  }
 });
 
 // --- Origin kontrolu -------------------------------------------------------

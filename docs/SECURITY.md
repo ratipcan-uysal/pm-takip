@@ -6,7 +6,7 @@ PM Takip neyi, neye karşı korur ve neyi kabul eder. Sunucuya, veri dosyaların
 
 1. **Görev ve not verisi kaybolmaz.** Tek kopya kullanıcının diskindedir.
 2. **Veri makineden çıkmaz.** İçinde iş notları, kişi adları ve blokaj sebepleri vardır.
-3. **Tarayıcıdaki başka bir sayfa veriyi değiştiremez ya da silemez.**
+3. **Tarayıcıdaki başka bir sayfa veriyi okuyamaz, değiştiremez ya da silemez.**
 4. **Veri depoya ya da dağıtım paketine girmez.** Depo herkese açıktır.
 
 ## Makineden ne çıkar
@@ -19,7 +19,7 @@ Veri varsayılan olarak `~/PM-Takip` altında düz dosyadır (`PM_DATA` ile değ
 
 ## Güvenilmeyen girdi
 
-- **HTTP istekleri:** GET/HEAD dışındaki isteklerde `Origin` ve `Sec-Fetch-Site` denetlenir (`server.mjs`); gövdeli istek `application/json` olmak zorundadır, sınır 20 MB (`src/api.mjs`).
+- **HTTP istekleri:** her istekte `Host`, uygulamanın kendi adresi (`127.0.0.1` ya da `localhost`, dinlenen port) olmak zorundadır; DNS rebinding'i bu keser. GET/HEAD dışındaki isteklerde `Origin` ve `Sec-Fetch-Site` denetlenir (`server.mjs`); gövdeli istek `application/json` olmak zorundadır, sınır 20 MB (`src/api.mjs`).
 - **Statik dosya yolu:** `public/` dışına çıkan istek reddedilir (`server.mjs`).
 - **Markdown:** HTML'e çevirmeden önce kaçırılır, yalnız `http(s)` ve `mailto` bağlantı olur (`public/markdown.js`; testi `test/markdown.test.mjs`).
 - **Bağlantı alanları:** API `http(s)` dışını reddeder (`src/api.mjs`), arayüz `guvenliUrl` ile süzer.

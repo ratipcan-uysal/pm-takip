@@ -75,7 +75,7 @@ function statikSun(res, url) {
   res.end(icerik);
 }
 
-// Dinlenen port; Origin kontrolu icin gerekiyor, portBul() sonrasi doluyor.
+// Dinlenen port; Host ve Origin kontrolu icin gerekiyor, portBul() sonrasi doluyor.
 let aktifPort = null;
 
 /**
@@ -106,9 +106,29 @@ function ayniKaynakMi(req) {
   return true;
 }
 
+/**
+ * Istek bu uygulamanin kendi adresine mi yapilmis?
+ *
+ * DNS rebinding: saldirgan kendi alan adini 127.0.0.1'e cozdururse tarayici
+ * onun sayfasini bizimle "ayni kaynak" sayar; CORS ve Sec-Fetch-Site devre disi
+ * kalir ve butun veri GET ile okunabilir. Host basligi yine de saldirganin
+ * alan adini tasir, sayfa onu degistiremez. Bu yuzden GET dahil her istekte
+ * bakiliyor.
+ */
+function kendiAdresimizMi(req) {
+  const host = (req.headers.host || '').toLowerCase();
+  return host === `${ADRES}:${aktifPort}` || host === `localhost:${aktifPort}`;
+}
+
 const sunucu = http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://${ADRES}`);
   try {
+    if (!kendiAdresimizMi(req)) {
+      console.error(`[reddedildi] yabanci adres (host: ${req.headers.host || '-'})`);
+      res.writeHead(403, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ hata: 'Bu adres PM Takip adresi degil.' }));
+      return;
+    }
     if (req.method !== 'GET' && req.method !== 'HEAD' && !ayniKaynakMi(req)) {
       console.error(
         `[reddedildi] baska bir sayfadan ${req.method} ${url.pathname}` +
